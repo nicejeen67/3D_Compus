@@ -3084,29 +3084,22 @@ html:has(#mentorStreet[open]) { overflow: hidden; }
 /* 교육과정관 전용: 초보자 안내와 선택 시 흰빛 상승 연출 */
 #roomOverview .rr-beginner-line{margin:0;color:#ff9b35;font-size:clamp(12px,2.25cqi,26px);font-weight:800;line-height:1.3;letter-spacing:-.035em;text-shadow:0 1px 6px rgba(27,13,0,.65)}
 #roomOverview{gap:clamp(5px,1.3cqi,13px)}
-/* 로봇의 뒤와 앞을 감싸며 상승하는 다층 3D 홀로그램 링 */
+/* 로봇 전체를 감싸는 사이버틱 홀로그램 원통: 데이터 격자·광학 레일·스캔 효과 */
 #roomRobot{isolation:isolate;overflow:visible}
-#roomRobot .rr-light-rise{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;overflow:visible}
-#roomRobot .rr-light-rise.rr-ring-back{z-index:-1}
-#roomRobot .rr-light-rise.rr-ring-front{z-index:5}
-#roomRobot .rr-light-ring{position:absolute;box-sizing:border-box;left:5%;top:79%;width:91%;height:20%;border-radius:50%;opacity:0;transform:perspective(460px) rotateX(69deg) scale(.78);transform-origin:center;will-change:top,opacity,transform;}
-#roomRobot .rr-ring-back .rr-light-ring{border:clamp(3px,.38vw,7px) solid rgba(177,244,255,.92);box-shadow:0 0 10px 3px #fff,0 0 24px 9px #8ce7ff,0 0 44px 15px rgba(131,184,255,.6),inset 0 0 13px 4px #b9e7ff;filter:blur(.8px)}
-#roomRobot .rr-ring-front .rr-light-ring{border:clamp(4px,.52vw,9px) solid #fff;border-top-color:rgba(255,255,255,.23);border-bottom-color:#fff;box-shadow:0 0 7px 3px #fff,0 0 21px 7px rgba(223,253,255,.96),0 0 40px 14px rgba(72,195,255,.75),inset 0 0 12px 3px rgba(255,255,255,.95);filter:drop-shadow(0 0 8px #fff)}
-#roomRobot .rr-ring-front .rr-light-ring:after{content:"";position:absolute;inset:-14%;border-radius:50%;border:2px solid rgba(180,246,255,.75);box-shadow:0 0 24px 8px rgba(122,223,255,.62);}
-#roomRobot .rr-light-ring:nth-child(2){animation-delay:.13s!important}
-#roomRobot .rr-light-ring:nth-child(3){animation-delay:.26s!important}
-#roomRobot .rr-light-aura{position:absolute;inset:7% 8% 0;z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 70%,rgba(255,255,255,.65),rgba(153,236,255,.36) 27%,rgba(129,206,255,.10) 55%,transparent 76%);filter:blur(14px);mix-blend-mode:screen;pointer-events:none}
-#roomRobot .rr-light-particles{position:absolute;inset:-4% -15%;z-index:7;opacity:0;pointer-events:none;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 3px),radial-gradient(circle,#d1fbff 0 2px,transparent 4px),radial-gradient(circle,#fff 0 1px,transparent 3px);background-size:39px 53px,65px 68px,53px 71px;background-position:8px 22px,32px 47px,4px 65px;mask-image:linear-gradient(0deg,transparent,#000 22%,#000 79%,transparent);filter:drop-shadow(0 0 7px #fff)}
+#roomRobot .rr-light-rise{position:absolute;inset:-13% -28% -10%;pointer-events:none;overflow:visible;opacity:0}
+#roomRobot .rr-ring-back{z-index:-1}
+#roomRobot .rr-ring-front{z-index:8}
+#roomRobot .rr-tornado-canvas{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 7px rgba(214,253,255,.9))}
+#roomRobot .rr-light-aura{position:absolute;inset:0 -22%;z-index:3;opacity:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 54% 70% at 50% 53%,rgba(255,255,255,.36),rgba(87,215,255,.24) 34%,rgba(62,158,255,.08) 62%,transparent 82%);filter:blur(13px)}
+#roomRobot .rr-light-particles{position:absolute;inset:-10% -26%;z-index:9;opacity:0;pointer-events:none;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 3px),radial-gradient(circle,#bceeff 0 2px,transparent 4px);background-size:37px 53px,51px 73px;background-position:8px 22px,19px 49px;filter:drop-shadow(0 0 6px #fff)}
 #curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-rise{opacity:1}
-#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-ring{animation:rr-ring-wrap-rise .87s cubic-bezier(.18,.45,.28,.98) both}
-#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-aura{animation:rr-aura-blaze .95s ease-in-out both}
-#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-particles{animation:rr-sparkle-rise .95s ease-out both}
-#curriculumRoomDialog.rr-track-transition #roomCourseScreen{filter:brightness(1.09);transition:filter .2s}
-@keyframes rr-ring-wrap-rise{0%{top:85%;opacity:0;transform:perspective(460px) rotateX(69deg) scale(.66)}12%{opacity:1}38%{transform:perspective(460px) rotateX(69deg) scale(1.16)}72%{opacity:1}100%{top:-23%;opacity:0;transform:perspective(460px) rotateX(69deg) scale(1.22)}}
-@keyframes rr-aura-blaze{0%,100%{opacity:0}23%{opacity:.6}53%{opacity:1}83%{opacity:.55}}
-@keyframes rr-sparkle-rise{0%{opacity:0;transform:translateY(13%)}30%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:translateY(-35%)}}
+#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-aura{animation:rr-aura-blaze 1.48s ease both}
+#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-particles{animation:rr-sparkle-rise 1.48s ease-out both}
+#curriculumRoomDialog.rr-track-transition #roomCourseScreen{filter:brightness(1.09);transition:filter .18s}
+@keyframes rr-aura-blaze{0%,100%{opacity:0}18%{opacity:.45}66%{opacity:1}88%{opacity:.7}}
+@keyframes rr-sparkle-rise{0%{opacity:0;transform:translateY(14%)}30%{opacity:1}76%{opacity:.9}100%{opacity:0;transform:translateY(-44%)}}
 @media(max-width:900px){#roomOverview .rr-beginner-line{font-size:clamp(12px,2.6vw,16px)}}
-@media(prefers-reduced-motion:reduce){#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-ring{animation:none;opacity:1;top:26%}}
+@media(prefers-reduced-motion:reduce){#curriculumRoomDialog.rr-track-transition #roomRobot .rr-light-rise{opacity:0}}
 </style>
 <dialog class="rr" id="curriculumRoomDialog" aria-labelledby="roomTitle" aria-modal="true">
  <svg class="rr-defs" aria-hidden="true"><symbol id="rr-building" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 10v9m14-9v9M3 20h18M8 10h8M10 13v5m4-5v5"/></symbol><symbol id="rr-back" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7m-6-7h15"/></symbol><symbol id="rr-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="rr-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="rr-grid" viewBox="0 0 24 24"><path d="M3.5 3.5h7v7h-7zm10 0h7v7h-7zm-10 10h7v7h-7zm10 0h7v7h-7z"/></symbol><symbol id="rr-bot" viewBox="0 0 24 24"><path d="M12 6V3m-1.7 0h3.4M6 7.5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 11v4m20-4v4m-13 1h6"/><circle cx="8.5" cy="11.6" r=".8"/><circle cx="15.5" cy="11.6" r=".8"/></symbol><symbol id="rr-enlarge" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol><symbol id="rr-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol><symbol id="rr-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1"/></symbol><symbol id="rr-text" viewBox="0 0 24 24"><path d="M4 5h16v13H9l-4 3v-3H4zM8 9h8m-8 4h5"/></symbol><symbol id="rr-exam" viewBox="0 0 24 24"><path d="M7 5H4v16h15V5h-3M8 3h7v4H8zm-1 9 1.4 1.5 2.4-3M12.5 12h3m-8 5h8"/></symbol><symbol id="rr-market" viewBox="0 0 24 24"><path d="m3 10 8-2 8-4v15l-8-4-8-1zM7 15l1 5h4l-1-4M21 9v5"/></symbol><symbol id="rr-invest" viewBox="0 0 24 24"><path d="M3 3v17h18M6 16l4.5-5 3.5 2.5 6-8M16 5.5h4v4"/></symbol><symbol id="rr-gis" viewBox="0 0 24 24"><path d="m2.5 8.5 9.5-5 9.5 5-9.5 5zM3 13l9 4.5 9-4.5m-18 4 9 4.5 9-4.5"/></symbol><symbol id="rr-value" viewBox="0 0 24 24"><path d="M3 5h12l6 6-9 10-9-9z"/><circle cx="7.5" cy="9" r="1"/><path d="M11 12.5h5m-4 2.5h3"/></symbol><symbol id="rr-app" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 8.5h18m-11 3-2 2 2 2m4-4 2 2-2 2"/></symbol></svg>
@@ -3266,14 +3259,134 @@ const campusCurriculumTracks = [
  const robot=get('roomRobot');
  const ringBack=document.createElement('div');ringBack.className='rr-light-rise rr-ring-back';ringBack.setAttribute('aria-hidden','true');
  const ringFront=document.createElement('div');ringFront.className='rr-light-rise rr-ring-front';ringFront.setAttribute('aria-hidden','true');
- for(let i=0;i<3;i++){
-  const back=document.createElement('i');back.className='rr-light-ring';ringBack.append(back);
-  const front=document.createElement('i');front.className='rr-light-ring';ringFront.append(front);
- }
+ const tornadoBack=document.createElement('canvas');tornadoBack.className='rr-tornado-canvas';ringBack.append(tornadoBack);
+ const tornadoFront=document.createElement('canvas');tornadoFront.className='rr-tornado-canvas';ringFront.append(tornadoFront);
  robot.prepend(ringBack);
  const aura=document.createElement('div');aura.className='rr-light-aura';aura.setAttribute('aria-hidden','true');robot.append(aura);
  robot.append(ringFront);
- const particles=document.createElement('div');particles.className='rr-light-particles';particles.setAttribute('aria-hidden','true');robot.append(particles);
+ const particles=document.createElement('div');particles.className='rr-light-particles';particles.setAttribute('aria-hidden','true'); robot.append(particles);
+ // 사이버틱 홀로그램 원통: 로봇을 가리지 않는 반투명 전후면 합성.
+ let tornadoFrame=0,tornadoStart=0;
+ const tornadoDuration=1480;
+ function stopTornado(){
+  if(tornadoFrame){cancelAnimationFrame(tornadoFrame);tornadoFrame=0;}
+  for(const canvas of [tornadoBack,tornadoFront]){
+   const context=canvas.getContext('2d');
+   if(context)context.clearRect(0,0,canvas.width,canvas.height);
+  }
+ }
+ function startTornado(){
+  stopTornado();
+  if(reduced.matches)return;
+  const w=Math.max(180,ringFront.getBoundingClientRect().width||280);
+  const h=Math.max(250,ringFront.getBoundingClientRect().height||420);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  for(const canvas of [tornadoBack,tornadoFront]){
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  const contexts=[tornadoBack,tornadoFront].map(canvas=>canvas.getContext('2d'));
+  const centerX=w*.5, bottom=h*.9, top=h*.06;
+  const radiusX=w*.268, radiusY=h*.039;
+  function oval(ctx,y,front,color,width,blur){
+   ctx.beginPath();
+   // 타원의 뒷면과 앞면을 분리해 로봇을 실제로 둘러싼 듯한 깊이 표현
+   ctx.ellipse(centerX,y,radiusX,radiusY,0,front?0:Math.PI,front?Math.PI:Math.PI*2);
+   ctx.strokeStyle=color;ctx.lineWidth=width;
+   ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.stroke();
+  }
+  function draw(now){
+   if(!room.classList.contains('rr-track-transition')){stopTornado();return;}
+   if(!tornadoStart)tornadoStart=now;
+   const progress=Math.min(1,(now-tornadoStart)/tornadoDuration);
+   const charge=Math.min(1,progress/.77);
+   const rise=1-Math.pow(1-charge,2.1);
+   const upper=bottom-(bottom-top)*rise;
+   const height=bottom-upper;
+   const fade=Math.min(1,progress*8,Math.max(0,(1-progress)*12));
+   const phase=now*.0045;
+   for(const ctx of contexts){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);}
+   for(let side=0;side<2;side++){
+    const ctx=contexts[side],front=side===1;
+    ctx.save();ctx.globalCompositeOperation='screen';
+    if(height>2){
+     // 홀로그램 막: 로봇은 투명 원통 안에서 보이도록 명도를 낮게 유지.
+     const membrane=ctx.createLinearGradient(centerX-radiusX,0,centerX+radiusX,0);
+     membrane.addColorStop(0,`rgba(41,234,255,${fade*(front?.25:.13)})`);
+     membrane.addColorStop(.24,`rgba(30,137,255,${fade*(front?.055:.025)})`);
+     membrane.addColorStop(.5,`rgba(130,104,255,${fade*(front?.04:.018)})`);
+     membrane.addColorStop(.76,`rgba(27,137,255,${fade*(front?.055:.025)})`);
+     membrane.addColorStop(1,`rgba(43,242,255,${fade*(front?.25:.13)})`);
+     ctx.fillStyle=membrane;ctx.fillRect(centerX-radiusX,upper,2*radiusX,height);
+     // 원통 벽을 이루는 세로형 디지털 좌표선: 전/후면 반원을 따로 투영.
+     for(let k=0;k<=24;k++){
+      const angle=Math.PI*(k/24)+(front?0:Math.PI);
+      const x=centerX+radiusX*Math.cos(angle);
+      const near=Math.sin(angle);
+      ctx.beginPath();ctx.moveTo(x,bottom);ctx.lineTo(x,upper);
+      ctx.strokeStyle=`rgba(${k%5===0?'228,249,255':'75,206,255'},${fade*(k%5===0?.35:.10)*(front?1:.7)})`;
+      ctx.lineWidth=k%6===0?1.35:.65;ctx.shadowColor='#19dffc';ctx.shadowBlur=k%6===0?9:2;ctx.stroke();
+     }
+     // 반투명 회로망의 직교형 격자: 수평 스캔 라인이 위를 향해 이동.
+     const steps=19;
+     for(let i=0;i<steps;i++){
+      const y=bottom-(i/(steps-1))*height;
+      const pulse=.5+.5*Math.sin(i*1.45+phase*3);
+      const bright=i%4===0;
+      oval(ctx,y,front,`rgba(${bright?'184,255,255':'76,201,255'},${fade*(bright?.52:.18)*(front?1:.65)*(.65+.35*pulse)})`,bright?1.9:.8,bright?14:5);
+     }
+     // 양끝의 강한 광학 레일과 분절된 모듈 점등.
+     for(const sign of [-1,1]){
+      const x=centerX+radiusX*sign;
+      ctx.beginPath();ctx.moveTo(x,bottom);ctx.lineTo(x,upper);
+      ctx.strokeStyle=`rgba(104,245,255,${fade*(front?.74:.38)})`;
+      ctx.lineWidth=2.6;ctx.shadowColor='#00eaff';ctx.shadowBlur=23;ctx.stroke();
+      for(let j=0;j<11;j++){
+       const y=bottom-((j/11+progress*.75)%1)*height;
+       ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);
+       ctx.strokeStyle=`rgba(255,255,255,${fade*.82})`;ctx.lineWidth=1.5;ctx.stroke();
+      }
+     }
+     // 퍼져나가는 보라/청록 광섬유 파형; 나선형 회오리가 아닌 수직 데이터 상승.
+     for(let k=0;k<9;k++){
+      const a=Math.PI*(k+.5)/9+(front?0:Math.PI);
+      const x=centerX+radiusX*Math.cos(a);
+      const y=bottom-((progress*1.85+k*.17)%1)*height;
+      ctx.beginPath();ctx.moveTo(x,y+19);ctx.lineTo(x,y-13);
+      ctx.strokeStyle=k%3===0?`rgba(184,130,255,${fade*.78})`:`rgba(182,254,255,${fade*.76})`;
+      ctx.lineWidth=k%3===0?2.2:1.25;ctx.shadowColor=k%3===0?'#9965ff':'#5bffff';ctx.shadowBlur=19;ctx.stroke();
+     }
+    }
+    // 원통형 포털을 확실히 보이게 하는 하단 링과 상승하는 상단 링.
+    oval(ctx,bottom,front,`rgba(28,219,255,${fade*.68})`,w*.027,27);
+    if(height>2){
+     oval(ctx,upper,front,`rgba(82,224,255,${fade*.89})`,w*.040,34);
+     oval(ctx,upper,front,`rgba(255,255,255,${fade*(front?1:.75)})`,w*.010,15);
+     oval(ctx,upper+5,front,`rgba(161,101,255,${fade*.7})`,w*.007,16);
+    }
+    ctx.restore();
+   }
+   // 디지털 입자는 빛 원통의 가장자리에서 위로 빠르게 이송된다.
+   const ctx=contexts[1];ctx.save();ctx.globalCompositeOperation='screen';
+   for(let i=0;i<72&&height>2;i++){
+    const y=bottom-((i*.071+progress*(1.5+i%5*.12))%1)*height;
+    const angle=i*2.399;
+    const x=centerX+radiusX*Math.cos(angle)*(.86+(i%3)*.055);
+    const alpha=fade*(.35+.12*(i%5));
+    ctx.fillStyle=i%8===0?`rgba(196,146,255,${alpha})`:`rgba(228,255,255,${alpha})`;
+    ctx.shadowColor=i%8===0?'#ac70ff':'#9affff';ctx.shadowBlur=11;
+    ctx.beginPath();ctx.arc(x,y,i%9===0?2.3:1.15,0,Math.PI*2);ctx.fill();
+   }
+   // 애니메이션 종점에서 원통 전체에 밝은 스캔 플래시.
+   if(progress>.74){
+    const strength=Math.sin(Math.min(1,(progress-.74)/.18)*Math.PI)*fade*.43;
+    ctx.fillStyle=`rgba(187,249,255,${Math.max(0,strength)})`;
+    ctx.fillRect(centerX-radiusX,upper,radiusX*2,height);
+   }
+   ctx.restore();
+   if(progress<1)tornadoFrame=requestAnimationFrame(draw);else tornadoFrame=0;
+  }
+  tornadoStart=0;tornadoFrame=requestAnimationFrame(draw);
+ }
  const choiceBox=get('roomTrackChoices');
  for(const [i,track] of tracks.entries()){
   const button=document.createElement('button');button.type='button';button.className='rr-track';button.dataset.roomTrack=String(i);
@@ -3419,15 +3532,15 @@ const campusCurriculumTracks = [
  function selectTrackWithLight(index){
   if(trackTransitioning||index<0||index>=tracks.length)return;
   if(reduced.matches){address(index);return;}
-  trackTransitioning=true;room.classList.add('rr-track-transition');
+  trackTransitioning=true;room.classList.add('rr-track-transition');startTornado();
   trackTransitionTimer=window.setTimeout(()=>{
    trackTransitionTimer=0;room.classList.remove('rr-track-transition');trackTransitioning=false;
    if(isRoomOpen())address(index);
-  },950);
+  },1480);
  }
  function cancelTrackLight(){
   window.clearTimeout(trackTransitionTimer);trackTransitionTimer=0;
-  trackTransitioning=false;room.classList.remove('rr-track-transition');
+  trackTransitioning=false;room.classList.remove('rr-track-transition');stopTornado();
  }
  function address(index,focus=true,announce=true){
   if(index<-1 || index>=tracks.length || !Number.isInteger(index))return;
@@ -3512,8 +3625,8 @@ const campusCurriculumTracks = [
     screen.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});choiceBox.children[0].focus({preventScroll:true});
     break;
    case 'list':address(-1);break;
-   case 'prev':if(selected>0)address(selected-1);break;
-   case 'next':if(selected>=0 && selected<tracks.length-1)address(selected+1);break;
+   case 'prev':if(selected>0)selectTrackWithLight(selected-1);break;
+   case 'next':if(selected>=0 && selected<tracks.length-1)selectTrackWithLight(selected+1);break;
    case 'speech':
     if(audioState==='pending'||audioState==='playing'){stopAudio();setNote('');}else startAudio();
     break;
