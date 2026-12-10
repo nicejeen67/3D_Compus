@@ -3564,7 +3564,7 @@ const campusCurriculumTracks = [
    if(typeof window.drawCoursePlate==='function')window.drawCoursePlate(art,index);
    if(focus)get('roomTrackTitle').focus({preventScroll:true});
   }
-  if(announce)greet(list?'반갑습니다!':'이 트랙의 과목이에요.');
+  if(announce)greet(list?'반갑습니다!':track.name+' 트랙이에요.');
   if(!hasSpeech)setNote('이 기기에서는 자막과 설명 전문으로 안내합니다.');
   if(shouldRead && hasSpeech)startAudio();
  }
