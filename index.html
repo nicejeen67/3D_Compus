@@ -1197,7 +1197,7 @@ html:has(#mentorStreet[open]) { overflow: hidden; }
 <header>
  <div class="mast container">
   <a class="identity" href="#campus" aria-label="서울사이버대학교 AI부동산학과 캠퍼스 첫 화면"><span class="university">서울사이버대학교</span><span class="major">AI부동산학과</span></a>
-  <nav aria-label="페이지 메뉴"><a href="#campus">3D 캠퍼스</a><button class="gx-open" type="button" data-direct title="작품관 바로 입장">작품관 ↗</button><a href="#spaces">공간 안내 <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a></nav>
+  <nav aria-label="페이지 메뉴"><a href="#campus">3D 캠퍼스</a><button class="gx-open" type="button" title="작품관으로 이동">작품관</button><a href="#spaces">공간 안내 <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a></nav>
  </div>
 </header>
 <main class="container">
@@ -1306,7 +1306,7 @@ html:has(#mentorStreet[open]) { overflow: hidden; }
     let layer = faces.ground;
     let owner = null;
     let slidingLeaf = 0;
-    let dataEntry, mentorEntry;
+    let dataEntry, mentorEntry, galleryEntry;
     let seed = 23;
     const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
     const colors = new Map();
@@ -1851,6 +1851,7 @@ html:has(#mentorStreet[open]) { overflow: hidden; }
       }
       for(const sign of [-1,1]){
         const front=z+sign*2.10;
+        if(sign===1)galleryEntry={x,z:front+.11,eye:1.125};
         box(x,.41,front,1.48,1.56,.13,'#142c46');
         for(const a of [-1,1]){
           box(x+a*.34,.43,front+sign*.08,.60,1.39,.06,'#548da2');
@@ -1925,7 +1926,7 @@ html:has(#mentorStreet[open]) { overflow: hidden; }
       lamp(x,z);
     }
     for(const [x,z,c] of [[-.48,-3.31,'#d78966'],[.28,-2.89,'#8ca9c3'],[-2.77,.15,'#b99588'],[3.03,.33,'#8ca8b7'],[3.23,.16,'#e3be8c'],[-5.06,1.05,'#559f91'],[-.23,4.09,'#bd906c'],[.25,4.42,'#81a2b5'],[8.81,.1,'#7f9388'],[9.54,3.85,'#cfa279'],[9.96,4.16,'#879fbb'],[11.37,7.04,'#93bac6']])human(x,z,c);
-    return {faces,anchors,plots,dataEntry,mentorEntry,entry:{x:-5.58+.52,z:-3.95+3.42/2+.055,floor:.49,eye:.81}};
+    return {faces,anchors,plots,dataEntry,mentorEntry,galleryEntry,entry:{x:-5.58+.52,z:-3.95+3.42/2+.055,floor:.49,eye:.81}};
   }
 
   function configureWebGL(canvas, faces) {
@@ -2233,15 +2234,16 @@ html:has(#mentorStreet[open]) { overflow: hidden; }
       // The first approach is from the central pedestrian plaza, clear of the mentoring hall.
       const dataCenter=visit.destination==='datacenter';
       const mentoring=visit.destination==='mentoring';
-      const plazaYaw=shortestYaw(angle,mentoring ? .08 : dataCenter ? -.52 : .63);
+      const gallery=visit.destination==='gallery';
+      const plazaYaw=shortestYaw(angle,gallery ? -.32 : mentoring ? .08 : dataCenter ? -.52 : .63);
       const yaw=lerp(lerp(angle,plazaYaw,aisle),shortestYaw(plazaYaw,0),faceDoor);
       const pitch=lerp(lerp(elevation,.49,aisle),.006,faceDoor);
-      const distance=Math.exp(lerp(lerp(Math.log(15),Math.log(5.55),aisle),Math.log(.78),ramp(t,.46,.94)));
-      const e=mentoring ? model.mentorEntry : dataCenter ? model.dataEntry : model.entry;
-      const travelPastDoor=mentoring ? 0 : dataCenter ? .95 : 1.52;
+      const distance=Math.exp(lerp(lerp(Math.log(15),Math.log(5.55),aisle),Math.log(gallery ? .56 : .78),ramp(t,.46,gallery ? 1 : .94)));
+      const e=gallery ? model.galleryEntry : mentoring ? model.mentorEntry : dataCenter ? model.dataEntry : model.entry;
+      const travelPastDoor=gallery || mentoring ? 0 : dataCenter ? .95 : 1.52;
       return {yaw,pitch,distance,focus:aisle,amount:ramp(t,.02,.53),
         target:[e.x,e.eye,e.z-travelPastDoor*cross],
-        opening:!dataCenter && !mentoring ? ramp(t,.52,.78) : 0,
+        opening:!gallery && !dataCenter && !mentoring ? ramp(t,.52,.78) : 0,
         dataOpening:dataCenter ? ramp(t,.52,.78) : 0,mentorOpening:mentoring ? ramp(t,.52,.83) : 0};
     }
     function projectApproach(path,{u,up,front,dot,scale,cx,cy}){
@@ -3945,6 +3947,7 @@ const campusCurriculumTracks = [
   card.setAttribute('role','status');
   const approachLabels={
    curriculum:'교육과정관으로 입장합니다',
+   gallery:'작품관으로 입장합니다',
    datacenter:'데이터센터로 입장합니다',
    mentoring:'AI학습지원관 현관으로 이동합니다'
   };
@@ -3958,7 +3961,7 @@ const campusCurriculumTracks = [
   controls.inert = true;
   canvas.focus({preventScroll:true});
   campus.resize();
-  const duration = {curriculum:380, datacenter:267, mentoring:227}[destination];
+  const duration = {curriculum:380, gallery:380, datacenter:267, mentoring:227}[destination];
   if (typeof stage.animate === 'function' && oldRect.top<innerHeight && oldRect.bottom>0) {
    const cut = [Math.max(0,oldRect.top),Math.max(0,innerWidth-oldRect.right),Math.max(0,innerHeight-oldRect.bottom),Math.max(0,oldRect.left)];
    stage.animate([{clipPath:'inset('+cut.map(n=>n+'px').join(' ')+' round 16px)'},{clipPath:'inset(0px round 0px)'}],{duration,easing:'cubic-bezier(.2,.65,.29,1)'});
@@ -4100,9 +4103,9 @@ const campusCurriculumTracks = [
 
  window.addEventListener('curriculum-room-closed',closeRoomRoute);
  window.addEventListener('keydown',event=>{
-  if(roomPhase==='data-passage' || roomPhase==='data-approach' || roomPhase==='mentor-street' || roomPhase==='mentor-approach'){
+  if(roomPhase==='data-passage' || roomPhase==='data-approach' || roomPhase==='mentor-street' || roomPhase==='mentor-approach' || roomPhase==='gallery-approach'){
    if(event.key==='Escape'){event.preventDefault();restoreCampus();}
-   else if(event.key==='Tab' && (roomPhase==='data-approach' || roomPhase==='mentor-approach')){event.preventDefault();}
+   else if(event.key==='Tab' && (roomPhase==='data-approach' || roomPhase==='mentor-approach' || roomPhase==='gallery-approach')){event.preventDefault();}
    return;
   }
   if(roomPhase!=='entering')return;
@@ -4110,7 +4113,7 @@ const campusCurriculumTracks = [
   else if(event.key==='Tab'){event.preventDefault();}
  },true);
  function syncRoomRoute(){
-  if(roomPhase==='data-passage' || roomPhase==='data-approach' || roomPhase==='mentor-street' || roomPhase==='mentor-approach')restoreCampus();
+  if(roomPhase==='data-passage' || roomPhase==='data-approach' || roomPhase==='mentor-street' || roomPhase==='mentor-approach' || roomPhase==='gallery-approach')restoreCampus();
   if(location.hash===roomHash){
    if(roomPhase!=='outside')return;
    if(dialog.open)dialog.close();
@@ -4163,10 +4166,23 @@ const campusCurriculumTracks = [
   };
  }
 
+ async function visitGallery(trigger){
+  const hall=get('gx');
+  if(hall.open)return;
+  roomPhase='gallery-approach';
+  activatedBy=trigger || canvas;
+  const visit=++roomTicket;
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)await approachBuilding('gallery');
+  if(visit!==roomTicket)return;
+  restoreCampus();
+  hall.dispatchEvent(new Event('gallery-enter'));
+ }
+ document.querySelectorAll('.gx-open').forEach(btn=>btn.addEventListener('click',()=>openPlace('gallery',btn)));
+
  function openPlace(id,trigger){
   if(roomPhase!=='outside')return;
   if(dialog.open)return;
-  if(id==='gallery'){get('gx').dispatchEvent(new Event('gallery-enter'));return;}
+  if(id==='gallery'){visitGallery(trigger);return;}
   if(id==='curriculum'){enterRoom(trigger);return;}
   if(id==='datacenter'){enterDataCenter(trigger);return;}
   if(id==='mentoring'){enterMentoring(trigger);return;}
@@ -4456,7 +4472,7 @@ body:has(#gx[open]){overflow:hidden}
 .gx-floor.gx-top{transform:translate3d(0,-360px,-1250px) rotateX(90deg);background:repeating-linear-gradient(0deg,#d8ffff 0 24px,#2a475b 24px 312px);border-inline:160px solid #132e43}
 .gx-end{width:960px;height:720px;left:-480px;top:-360px;transform:translateZ(-2940px);display:grid;place-content:center;text-align:center;background:radial-gradient(#23607b,#071727);border:12px solid #91fbff;box-shadow:inset 0 0 120px cyan;font-size:70px;font-weight:800}
 .gx-end span{font-size:26px;letter-spacing:.23em;color:#8affeb}
-#gxTour:before,#gxTour:after{content:"";position:absolute;inset:0 50% 0 0;background:linear-gradient(125deg,#7edfea66,transparent 55%),repeating-linear-gradient(90deg,#0a2338 0 52px,#183a52 52px 54px);border-right:5px solid #86fffa;box-shadow:0 0 26px cyan;z-index:1;animation:gxDoor var(--gx-door) var(--gx-delay) ease-in-out both}
+#gxTour:before,#gxTour:after{content:"";position:absolute;inset:0 50% 0 0;background:linear-gradient(125deg,#7edfea33,transparent 55%),#548da2;border-right:6vmin solid #142c46;box-shadow:inset -3px 0 #86fffa;z-index:1;animation:gxDoor var(--gx-door) var(--gx-delay) ease-in-out both}
 #gxTour:after{inset:0 0 0 50%;scale:-1 1}
 @keyframes gxDoor{to{transform:translateX(-105%)}}
 #gxSkip{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}
@@ -4540,14 +4556,14 @@ body:has(#gx[open]){overflow:hidden}
  tour.style.setProperty('--gx-door',1350/travelSpeed+'ms');
  tour.style.setProperty('--gx-delay',250/travelSpeed+'ms');
  tour.style.setProperty('--gx-travel',travelMs+'ms');
- function enterGallery(event){
+ function enterGallery(){
   if(hall.open)return;
   room.hidden=true;tour.hidden=false;hall.showModal();hall.scrollTop=0;
-  if(reduce.matches||event.currentTarget.hasAttribute('data-direct'))arrive();
+  if(reduce.matches)arrive();
   else timer=setTimeout(arrive,travelMs);
  }
  hall.addEventListener('gallery-enter',enterGallery);
- document.querySelectorAll('.gx-open').forEach(btn=>btn.addEventListener('click',enterGallery));
+
  get('gxSkip').onclick=arrive;
  get('gxClose').onclick=()=>info.close();
  info.onclose=()=>{detail.querySelector('video')?.pause();detail.replaceChildren()};
