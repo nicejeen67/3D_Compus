@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메디넷 연남 상가입지 분석</title>
+<meta name="description" content="연남동 주소만 넣으면 그 자리를 거쳐 간 가게와 업종별 생존율, 유동인구, 임대료까지 한 장으로 보여드립니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#0f1629; --line:rgba(148,170,220,.14); --ink:#eef2fb; --mute:#9aa6c2;
+  --amber:#f5a524; --amber2:#ffcf70; --blue:#7fb2ff; --card:rgba(18,26,48,.72);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* nav */
+header{position:fixed;inset:0 0 auto 0;z-index:20;background:rgba(11,16,32,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;height:64px;gap:32px}
+.logo{font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.logo b{color:var(--amber)}
+nav{display:flex;gap:28px;margin:0 auto;font-size:14px;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;font-weight:700;font-size:15px;padding:13px 22px;border:1px solid transparent;cursor:pointer;transition:.15s;font-family:inherit}
+.btn-light{background:#fff;color:#0b1020}
+.btn-light:hover{background:var(--amber2)}
+.btn-ghost{background:rgba(40,56,100,.55);color:var(--ink);border-color:rgba(127,178,255,.25)}
+.btn-ghost:hover{background:rgba(60,80,140,.7)}
+.btn-sm{padding:8px 16px;font-size:14px}
+
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 80px}
+#map{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,16,32,.9) 0%,rgba(11,16,32,.45) 45%,rgba(11,16,32,.05) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 12%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--amber2);border:1px solid rgba(245,165,36,.35);background:rgba(245,165,36,.08);padding:5px 12px;border-radius:99px;margin-bottom:22px}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.22;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;color:var(--amber)}
+.lead{margin:22px 0 32px;color:#c3cbe0;font-size:17px;max-width:560px}
+.search{display:flex;gap:8px;max-width:540px;background:rgba(15,22,41,.85);border:1px solid rgba(127,178,255,.25);border-radius:12px;padding:6px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.search input::placeholder{color:#6f7a96}
+.search:focus-within{border-color:var(--amber)}
+.hint{font-size:13px;color:var(--mute);margin-top:10px}
+.hint button{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cta-row{display:flex;gap:10px;margin-top:22px}
+
+/* history card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;backdrop-filter:blur(10px);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.card-h strong{font-size:17px}
+.card-h span{font-size:12px;color:var(--mute)}
+.card p.sub{font-size:13px;color:var(--mute);margin-bottom:18px}
+.tl{position:relative;padding-top:4px}
+.tl-row{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.tl-row .name{color:#c3cbe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-track{position:relative;height:16px;background:rgba(127,178,255,.06);border-radius:4px}
+.tl-bar{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#3a64b8,var(--blue));transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.tl-bar.live{background:linear-gradient(90deg,#c27a0e,var(--amber2));box-shadow:0 0 12px rgba(245,165,36,.5)}
+@keyframes grow{from{transform:scaleX(0)}}
+.tl-axis{display:grid;grid-template-columns:78px 1fr;gap:10px;font-size:11px;color:#6f7a96;margin-top:4px}
+.tl-axis div{display:flex;justify-content:space-between}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* stats */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:30px 24px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.stat b small{font-size:16px;font-weight:600;color:var(--mute);margin-left:2px}
+.stat span{font-size:13px;color:var(--mute)}
+
+/* sections */
+section.block{padding:110px 0}
+.sec-h{max-width:640px;margin-bottom:52px}
+.sec-h .k{font-size:13px;font-weight:700;color:var(--amber);letter-spacing:.08em}
+.sec-h h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;line-height:1.3;margin:10px 0 12px}
+.sec-h p{color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-size:13px;font-weight:800;color:var(--amber);display:block;margin-bottom:18px}
+.step h3{font-size:19px;margin-bottom:8px;letter-spacing:-.02em}
+.step p{color:var(--mute);font-size:15px}
+.step svg{position:absolute;right:24px;top:24px;opacity:.85}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.item{border:1px solid var(--line);border-radius:14px;padding:24px;background:linear-gradient(180deg,rgba(127,178,255,.04),transparent);transition:.2s}
+.item:hover{border-color:rgba(245,165,36,.45);transform:translateY(-2px)}
+.item .n{font-size:12px;color:var(--mute);font-weight:600}
+.item h3{font-size:17px;margin:8px 0 6px;letter-spacing:-.02em}
+.item p{font-size:14px;color:var(--mute)}
+.item.wide{grid-column:span 2;background:linear-gradient(135deg,rgba(245,165,36,.12),rgba(127,178,255,.04));border-color:rgba(245,165,36,.3)}
+
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.about{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.about blockquote{font-size:22px;line-height:1.55;letter-spacing:-.02em;font-weight:600;border-left:3px solid var(--amber);padding-left:22px}
+.about ul{list-style:none;display:grid;gap:14px}
+.about li{display:flex;gap:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.about li b{color:var(--amber);font-size:14px;white-space:nowrap;min-width:72px}
+.about li span{color:#c3cbe0;font-size:15px}
+.placeholder{outline:1px dashed rgba(245,165,36,.5);outline-offset:3px;border-radius:4px}
+
+.final{text-align:center;padding:110px 0}
+.final h2{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.03em;margin-bottom:14px}
+.final p{color:var(--mute);margin-bottom:30px}
+.final .search{margin:0 auto}
+
+footer{border-top:1px solid var(--line);padding:32px 0;font-size:13px;color:#6f7a96}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.on{opacity:1;transform:none}
+
+@media (max-width:960px){
+  nav{display:none}
+  header .wrap{justify-content:space-between}
+  .hero .wrap,.about{grid-template-columns:1fr}
+  .stats .wrap{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(3){border-left:0}
+  .stat{border-top:1px solid var(--line)}
+  .steps{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .grid{grid-template-columns:1fr}.item.wide{grid-column:auto}
+  .search{flex-direction:column}.search input{padding:12px}
+  .cta-row{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.tl-bar{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">메디넷 <b>연남 상가입지 분석</b></a>
+    <nav>
+      <a href="#how">이용 방법</a>
+      <a href="#items">분석 항목</a>
+      <a href="#data">데이터</a>
+      <a href="#about">소개</a>
+    </nav>
+    <a class="btn btn-light btn-sm" href="yeonnam-report.html">분석 시작</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="map" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">연남동 23년 중개 경력 · 813개 지번 · 가게 3,115곳의 기록</span>
+        <h1>주소만 넣으면,<br>그 자리에 <em>어떤 가게가<br>몇 년을 버텼는지</em> 보입니다</h1>
+        <p class="lead">계약하기 전에 그 자리의 지난 기록부터 확인하세요. 거쳐 간 가게, 업종별 생존율, 유동인구, 임대료까지 공공데이터를 연남동 23년 중개 경력의 눈으로 해석해 한 장의 리포트로 보여드립니다.</p>
+        <form class="search js-search" autocomplete="off">
+          <input name="addr" type="text" placeholder="연남동 주소 입력 (예: 연남동 229-64)" aria-label="연남동 주소">
+          <button class="btn btn-light" type="submit">무료로 분석하기</button>
+        </form>
+        <p class="hint">주소가 없으면 <button type="button" class="js-sample">예시 주소로 보기</button></p>
+      </div>
+
+      <div class="card" aria-label="예시: 연남동 229-64 자리 이력">
+        <div class="card-h"><strong>연남동 229-64</strong><span>예시 리포트 일부</span></div>
+        <p class="sub">이 자리를 거쳐 간 가게 6곳 (인허가 기록)</p>
+        <div class="tl" id="tl"></div>
+        <div class="tl-axis"><span></span><div><span>1999</span><span>2008</span><span>2017</span><span>2026</span></div></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>폐업</span><span><i style="background:var(--amber)"></i>영업 중</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" id="data">
+    <div class="wrap">
+      <div class="stat reveal"><b>813<small>곳</small></b><span>이력을 볼 수 있는 연남동 지번</span></div>
+      <div class="stat reveal"><b>3,115<small>건</small></b><span>음식점·카페·미용 인허가 기록</span></div>
+      <div class="stat reveal"><b>55.8<small>%</small></b><span>연남동 카페 3년 생존율 (마포구 62.0%)</span></div>
+      <div class="stat reveal"><b>55<small>개월</small></b><span>연남동 가게의 생존 기간 중앙값</span></div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-h reveal">
+        <span class="k">HOW IT WORKS</span>
+        <h2>3단계면 충분합니다</h2>
+        <p>회원가입 없이 바로 쓸 수 있습니다. 입력한 내용은 내 브라우저에만 저장됩니다.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7fb2ff" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <h3>주소 입력</h3>
+          <p>연남동 지번이나 도로명 주소를 넣고, 생각 중인 업종과 월세를 고릅니다.</p>
+        </div>
+        <div class="step reveal">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7fb2ff" stroke-width="1.6"><path d="M4 19h16M6 15h6M6 11h10M6 7h4"/></svg>
+          <h3>자리 이력 확인</h3>
+          <p>그 자리를 거쳐 간 가게와 영업 기간, 같은 업종이 연남동에서 얼마나 버티는지 확인합니다.</p>
+        </div>
+        <div class="step reveal">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7fb2ff" stroke-width="1.6"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+          <h3>계약 전 점검</h3>
+          <p>용도·권리금·관리비처럼 계약 전에 꼭 물어볼 항목을 체크리스트로 정리합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="items">
+    <div class="wrap">
+      <div class="sec-h reveal">
+        <span class="k">WHAT YOU GET</span>
+        <h2>리포트 한 장에 담기는 7가지</h2>
+        <p>흩어진 공공데이터를 주소 하나로 모아, 숫자보다 판단이 먼저 보이게 정리했습니다.</p>
+      </div>
+      <div class="grid">
+        <div class="item wide reveal"><span class="n">02 · 핵심</span><h3>자리 이력</h3><p>그 지번에 언제, 어떤 업종이 들어왔다 나갔는지. 자주 바뀐 자리인지, 오래 버틴 자리인지 한눈에 봅니다.</p></div>
+        <div class="item reveal"><span class="n">01</span><h3>요약</h3><p>입지 점수와 핵심 판단을 첫 화면에</p></div>
+        <div class="item reveal"><span class="n">03</span><h3>연남 권역</h3><p>권역별 업종 구성과 개·폐업 흐름</p></div>
+        <div class="item reveal"><span class="n">04</span><h3>입지·경쟁</h3><p>주변 같은 업종 수와 경의선숲길 거리</p></div>
+        <div class="item reveal"><span class="n">05</span><h3>유동인구</h3><p>시간대·요일별 길 단위 유동인구</p></div>
+        <div class="item reveal"><span class="n">06</span><h3>임대료</h3><p>희망 월세를 주변 시세와 비교</p></div>
+        <div class="item reveal"><span class="n">07</span><h3>계약 전 확인</h3><p>현장에서 물어볼 항목 체크리스트</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <div class="wrap about">
+      <div class="reveal">
+        <div class="sec-h" style="margin-bottom:28px"><span class="k">ABOUT</span><h2>왜 '자리 이력'인가</h2></div>
+        <blockquote>좋아 보이는 자리도 3년 안에 주인이 네 번 바뀌었다면, 이유가 있습니다. 그 기록을 계약서에 도장 찍기 전에 보여드리고 싶었습니다.</blockquote>
+      </div>
+      <ul class="reveal">
+        <li><b>만든 사람</b><span>정영숙 · 메디넷부동산 대표 공인중개사<br><a href="https://medinet-homepage.vercel.app/" target="_blank" rel="noopener" style="color:var(--blue);font-size:14px">메디넷부동산 홈페이지 ↗</a></span></li>
+        <li><b>경력</b><span>2005년 연남동 개업, 같은 자리에서 중개 경력 23년<br>(사단법인) 연남상생 네트워크 운영위원장</span></li>
+        <li><b>자격</b><span>상권분석 Commercial District Profiler (2026)<br>입지분석 GDA · Geographic District Analysis (2025)</span></li>
+        <li><b>데이터</b><span>서울시 LOCALDATA 인허가, 서울시 상권분석서비스, 소상공인 상가정보, 한국부동산원 임대동향</span></li>
+        <li><b>기준일</b><span>인허가 자료 2026년 11월 수집</span></li>
+        <li><b>문의</b><span><a href="tel:0231418837" style="color:var(--amber2);font-weight:700">02-3141-8837</a> (메디넷부동산공인중개사사무소)</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final alt">
+    <div class="wrap reveal">
+      <h2>계약 전에, 그 자리의 기록부터</h2>
+      <p>지금 바로 무료로 확인해 보세요.</p>
+      <form class="search js-search" autocomplete="off">
+        <input name="addr" type="text" placeholder="연남동 주소 입력" aria-label="연남동 주소">
+        <button class="btn btn-light" type="submit">분석하기</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 메디넷 연남 상가입지 분석 · 메디넷부동산공인중개사사무소 · 대표 정영숙 · 02-3141-8837</span>
+    <span>리포트는 공공데이터 기반 참고 자료이며, 실제 계약 판단은 현장 확인과 전문가 상담을 함께 해 주세요.</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- 예시 자리 이력 (yeonnam-data.js 의 연남동 229-64 실제 기록) ---------- */
+const HIST = [
+  ["1999-01","2014-05","분식"],
+  ["2014-05","","한식 (2층)"],
+  ["2017-08","2019-08","아이스크림"],
+  ["2022-02","2023-01","기타 휴게"],
+  ["2022-08","2024-07","커피숍"],
+  ["2024-07","","휴게음식점"]
+];
+(function(){
+  const t0 = 1999, t1 = 2026.9, span = t1 - t0;
+  const y = s => { if(!s) return t1; const [a,b] = s.split("-"); return +a + (b-1)/12; };
+  document.getElementById("tl").innerHTML = HIST.map((r,i) => {
+    const l = (y(r[0])-t0)/span*100, w = Math.max(1.5,(y(r[1])-y(r[0]))/span*100);
+    return `<div class="tl-row"><span class="name">${r[2]}</span><div class="tl-track"><div class="tl-bar${r[1]?"":" live"}" style="left:${l}%;width:${w}%;animation-delay:${.3+i*.12}s"></div></div></div>`;
+  }).join("");
+})();
+
+/* ---------- 검색 → 리포트로 이동 ---------- */
+const go = a => { location.href = "yeonnam-report.html" + (a ? "?addr=" + encodeURIComponent(a) : ""); };
+document.querySelectorAll(".js-search").forEach(f => f.addEventListener("submit", e => {
+  e.preventDefault();
+  let v = f.addr.value.trim();
+  if (v && !v.startsWith("연남동") && /^\d/.test(v)) v = "연남동 " + v;
+  go(v);
+}));
+document.querySelector(".js-sample").addEventListener("click", () => go("연남동 229-64"));
+
+/* ---------- 스크롤 등장 ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), {threshold:.15});
+document.querySelectorAll(".reveal").forEach((el,i) => { el.style.transitionDelay = (i%4)*80 + "ms"; io.observe(el); });
+
+/* ---------- 배경: 기울어진 골목 지도 위로 가게 불빛이 켜졌다 꺼짐 ---------- */
+(function(){
+  const cv = document.getElementById("map"), cx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, roads = [], lots = [], DPR = Math.min(2, devicePixelRatio || 1);
+  let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+
+  function build(){
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W*DPR; cv.height = H*DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+    rnd = 7; roads = []; lots = [];
+    // 불규칙한 골목 격자 (연남동처럼 살짝 비뚤어진 블록)
+    const nx = 14, ny = 10, pts = [];
+    for (let j=0;j<=ny;j++){ pts[j]=[]; for (let i=0;i<=nx;i++){
+      pts[j][i] = [i/nx + (R()-.5)*.035, j/ny + (R()-.5)*.045];
+    }}
+    for (let j=0;j<=ny;j++) for (let i=0;i<=nx;i++){
+      if (i<nx && R()>.08) roads.push([pts[j][i],pts[j][i+1], j%4===2?2:1]);
+      if (j<ny && R()>.12) roads.push([pts[j][i],pts[j+1][i], i%5===3?2:1]);
+    }
+    // 경의선숲길처럼 비스듬히 가로지르는 큰 길
+    roads.push([[-.05,.92],[1.05,.18],3]);
+    for (let j=0;j<ny;j++) for (let i=0;i<nx;i++){
+      const a=pts[j][i],b=pts[j][i+1],c=pts[j+1][i+1],d=pts[j+1][i];
+      const k = 2 + (R()*3|0);
+      for (let n=0;n<k;n++){
+        const u=(n+.5)/k, v=.25+R()*.5;
+        lots.push({x:a[0]+(b[0]-a[0])*u+(d[0]-a[0])*v, y:a[1]+(b[1]-a[1])*u+(d[1]-a[1])*v,
+          ph:R()*Math.PI*2, sp:.2+R()*.6, hot:R()>.86});
+      }
+    }
+  }
+  // 원근감: 평면 좌표를 기울인 화면 좌표로
+  function P(p){
+    const z = .55 + p[1]*.9;                      // 아래쪽일수록 가까움
+    const x = W*.62 + (p[0]-.5)*W*1.25*z;
+    const y = H*.12 + Math.pow(p[1],1.15)*H*1.0;
+    return [x,y,z];
+  }
+  let t = 0;
+  function frame(){
+    t += .016;
+    cx.clearRect(0,0,W,H);
+    const g = cx.createRadialGradient(W*.68,H*.62,0,W*.68,H*.62,W*.6);
+    g.addColorStop(0,"#16213f"); g.addColorStop(1,"#0b1020");
+    cx.fillStyle = g; cx.fillRect(0,0,W,H);
+    cx.lineCap = "round";
+    for (const [a,b,w] of roads){
+      const A=P(a),B=P(b);
+      cx.strokeStyle = w===3 ? "rgba(127,178,255,.75)" : w===2 ? "rgba(127,178,255,.48)" : "rgba(127,178,255,.26)";
+      cx.lineWidth = (w===3?3:w)*((A[2]+B[2])/2);
+      cx.beginPath(); cx.moveTo(A[0],A[1]); cx.lineTo(B[0],B[1]); cx.stroke();
+    }
+    for (const L of lots){
+      const [x,y,z] = P([L.x,L.y]);
+      const on = Math.max(0, Math.sin(t*L.sp + L.ph));
+      const a = L.hot ? .35 + on*.65 : on*on*.45;
+      if (a < .03) continue;
+      const r = (L.hot ? 3.2 : 2) * z;
+      cx.fillStyle = L.hot ? `rgba(255,190,80,${a})` : `rgba(160,200,255,${a})`;
+      cx.shadowColor = L.hot ? "rgba(245,165,36,.9)" : "rgba(127,178,255,.8)";
+      cx.shadowBlur = L.hot ? 18*z : 8*z;
+      cx.beginPath(); cx.arc(x,y,r,0,7); cx.fill();
+    }
+    cx.shadowBlur = 0;
+    // 선택된 자리: 빛나는 필지
+    const S = [[.49,.80],[.56,.795],[.565,.865],[.495,.875]].map(P);
+    // 필지에서 위로 올라가는 빛줄기 (리포트 카드 쪽으로)
+    const cxm = (S[0][0]+S[2][0])/2, cym = (S[0][1]+S[2][1])/2;
+    const beam = cx.createLinearGradient(0,cym,0,cym-H*.45);
+    beam.addColorStop(0,"rgba(245,165,36,.28)"); beam.addColorStop(1,"rgba(245,165,36,0)");
+    cx.fillStyle = beam;
+    cx.beginPath(); cx.moveTo(S[3][0],cym); cx.lineTo(S[2][0],cym); cx.lineTo(cxm+W*.12,cym-H*.45); cx.lineTo(cxm-W*.12,cym-H*.45); cx.closePath(); cx.fill();
+    const pulse = .6 + .4*Math.sin(t*2);
+    cx.strokeStyle = `rgba(255,190,80,${.7+.3*pulse})`; cx.lineWidth = 2.5;
+    cx.shadowColor = "rgba(245,165,36,1)"; cx.shadowBlur = 24*pulse;
+    cx.beginPath(); S.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])); cx.closePath(); cx.stroke();
+    cx.fillStyle = `rgba(245,165,36,${.10+.08*pulse})`; cx.fill();
+    cx.shadowBlur = 0;
+    if (!still) requestAnimationFrame(frame);
+  }
+  build(); frame();
+  addEventListener("resize", () => { build(); if (still) frame(); });
+})();
+</script>
+</body>
+</html>
