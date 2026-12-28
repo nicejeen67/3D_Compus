@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7f4f6758785b84c0d501bb4d12d03009a3f86e5f
+          ref: 3b5f15a2fee8bbf19e0e468345b9e73c94f0599e
           persist-credentials: false
       - run: |
           python -m pip install playwright
@@ -30,7 +30,15 @@ jobs:
               for width,cols in [(1440,3),(1024,3),(390,1)]:
                   p.set_viewport_size({"width":width,"height":850})
                   boxes=[c.bounding_box() for c in cards.all()]
-                  print(width,boxes)
+                  frames=p.locator('#gxGrid .gx-monitor, #gxGrid .gx-slot')
+                  assert frames.count()==9
+                  for ratio in ['400 1100','400 400','1800 400']:
+                      p.locator('#gxGrid img').first.evaluate("""(img,ratio)=>{img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+ratio+'"></svg>');return img.decode()}""",ratio)
+                      sizes=[f.bounding_box() for f in frames.all()]
+                      print(width,ratio,[(b['width'],b['height']) for b in sizes])
+                      assert all(abs(b['width']*9/16-b['height'])<0.1 for b in sizes)
+                      assert max(b['height'] for b in sizes)-min(b['height'] for b in sizes)<0.1
+                      assert p.locator('#gxGrid img').evaluate_all("imgs=>imgs.every(i=>getComputedStyle(i).objectFit==='contain' && getComputedStyle(i).objectPosition==='50% 50%')")
                   assert len(set(round(b['x']) for b in boxes))==cols
                   assert len(set(round(b['y']) for b in boxes))==9//cols
                   assert all(b['x']>=0 and b['x']+b['width']<=width+1 for b in boxes)
