@@ -1,0 +1,35 @@
+name: Capture Namyangju homepage
+on:
+  push:
+    branches: [capture/namyangju-8acee10]
+    paths: ['.github/workflows/namyangju-preview.yml']
+permissions:
+  contents: write
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install playwright
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(channel="chrome",chromium_sandbox=True)
+              p=b.new_page(viewport={"width":1600,"height":900},locale="ko-KR")
+              p.goto("https://bigabi0306-dotcom.github.io/namyangju-housing-public/", wait_until="domcontentloaded")
+              p.wait_for_selector("#searchCard tbody tr td")
+              p.evaluate("document.fonts.ready")
+              p.wait_for_timeout(4500)
+              p.screenshot(path="namyangju.png")
+              b.close()
+          PY
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT repos/$GITHUB_REPOSITORY/contents/namyangju.png -f branch=capture/namyangju-8acee10 -f message="Capture public dashboard homepage" -f sha=$(git rev-parse HEAD:namyangju.png) -F content=@<(base64 -w0 namyangju.png) --silent
