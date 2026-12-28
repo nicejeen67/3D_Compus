@@ -4435,6 +4435,15 @@ body:has(#gx[open]){overflow:hidden}
 #gx h2,#gxInfo h2{margin:0;font-size:clamp(20px,2vw,28px)}
 #gx .gx-heading span{font-size:13px;color:#c2dbe9}
 #gxGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+#gxGrid>article{display:flex;flex-direction:column;min-width:0;word-break:keep-all}
+#gxGrid .gx-monitor img{aspect-ratio:16/9;object-fit:contain;background:#091c30}
+#gxGrid .gx-office>div{margin-top:auto}
+#gxGrid .gx-pending{background:linear-gradient(145deg,#153553f5,#0a2039ee);border-color:#99c6da66;box-shadow:inset 0 1px #dbfbff22,0 8px 18px #00112540}
+#gxGrid .gx-slot{display:grid;place-items:center;aspect-ratio:16/9;margin:0 0 15px;padding:6px;border:1px dashed #91d6e27a;border-radius:14px;color:#8dccda;background:radial-gradient(ellipse at center,#17456388,transparent 70%),linear-gradient(#85d6f009 1px,transparent 1px) 50% 50%/24px 24px,linear-gradient(90deg,#85d6f009 1px,transparent 1px) 50% 50%/24px 24px,#091e34;box-sizing:content-box}
+#gxGrid .gx-slot span{font:300 clamp(48px,5vw,76px)/1 system-ui;letter-spacing:.04em;color:#9fd6dfb3;font-variant-numeric:tabular-nums}
+#gxGrid .gx-pending small{color:#a9cddb}
+#gxGrid .gx-pending h3{color:#e1f1f7;margin-bottom:8px}
+#gxGrid .gx-pending p{margin:0 0 8px;color:#bbd3df;font-size:15px;line-height:1.6}
 #gx .gx-notice{margin:22px auto 0;padding:13px 18px;width:fit-content;text-align:center;word-break:keep-all;text-wrap:balance;font-size:15px;line-height:1.7;color:#e5f6ff;background:#071d35cc;border:1px solid #bfebff48;border-radius:14px}
 #gx article{
  border-radius:21px;padding:16px;
@@ -4495,7 +4504,7 @@ body:has(#gx[open]){overflow:hidden}
  <div class="gx-welcome"><img id="gxBot" alt="작품관 AI 안내 로봇"><div class="gx-screen"><small>● &nbsp; AI GUIDE</small><p id="gxGreeting"></p></div></div>
  <div class="gx-heading"><h2>전시 작품</h2><span>웹사이트 · 앱 · 시연 영상</span></div>
  <div id="gxGrid"></div>
- <p class="gx-notice">첫 번째 작품 이미지를 누르면 나누리 공인중개사 사무소가 새 탭에서 열립니다.</p>
+ <p class="gx-notice">전시 중인 작품의 이미지를 누르면 해당 사이트가 새 탭에서 열립니다.</p>
  </div>
 </dialog>
 <dialog id="gxInfo" aria-labelledby="gxTitle"><div class="gx-bar"><h2 id="gxTitle"></h2><button id="gxClose" autofocus>닫기 ×</button></div><div id="gxDetail"></div></dialog>
@@ -4589,6 +4598,14 @@ body:has(#gx[open]){overflow:hidden}
   });
   get('gxGrid').append(art)
  });
+ // 작품을 works와 media에 같은 순서로 추가하면 빈자리가 자동으로 줄어듭니다.
+ for(let n=works.length+1;n<=9;n++){
+  const card=document.createElement('article');
+  card.className='gx-pending';
+  const number=String(n).padStart(2,'0');
+  card.innerHTML='<div class="gx-slot" aria-hidden="true"><span>'+number+'</span></div><small>'+number+'   /   학생 작품</small><h3>전시 준비 중</h3><p>새로운 학생 작품이 이곳에 전시됩니다.</p>';
+  get('gxGrid').append(card);
+ }
  for(const side of [-1,1]){
   const wall=document.createElement('div');wall.className='gx-wall';
   wall.style.transform='translate3d('+side*480+'px,0,-1250px) rotateY('+(-side*90)+'deg)';
