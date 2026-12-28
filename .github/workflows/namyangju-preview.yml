@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7e57ca1f534f2b8b4653fd341c1745f48ab9e45c
+          ref: 7f4f6758785b84c0d501bb4d12d03009a3f86e5f
           persist-credentials: false
       - run: |
           python -m pip install playwright
@@ -24,12 +24,25 @@ jobs:
               p=b.new_page(reduced_motion="reduce")
               p.goto("http://127.0.0.1:8060/",wait_until="domcontentloaded")
               p.evaluate("document.getElementById('gx').dispatchEvent(new Event('gallery-enter'))")
+              cards=p.locator('#gxGrid article')
+              assert cards.count()==9 and p.locator('.gx-pending').count()==6
+              assert p.locator('.gx-pending :is(button,a)').count()==0
+              for width,cols in [(1440,3),(1024,3),(390,1)]:
+                  p.set_viewport_size({"width":width,"height":850})
+                  boxes=[c.bounding_box() for c in cards.all()]
+                  print(width,boxes)
+                  assert len(set(round(b['x']) for b in boxes))==cols
+                  assert len(set(round(b['y']) for b in boxes))==9//cols
+                  assert all(b['x']>=0 and b['x']+b['width']<=width+1 for b in boxes)
+                  cards.last.scroll_into_view_if_needed()
+                  assert cards.last.bounding_box()['y']<850
+              p.set_viewport_size({"width":1440,"height":900})
               a=p.locator('#gxGrid article').nth(2)
               assert a.locator('a').get_attribute('href')=='https://bigabi0306-dotcom.github.io/namyangju-housing-public/'
               assert a.locator('h3').inner_text()=='남양주 실거래 탐색 플랫폼'
               p.wait_for_function("document.querySelector('#gxGrid article:nth-child(3) img').naturalWidth===1600")
               a.locator('button').first.click()
-              assert '한지윤' in p.inner_text('#gxDetail')
+              assert '땅폴레옹 센터부동산' in p.inner_text('#gxDetail')
               p.click('#gxClose')
               p.wait_for_timeout(250)
               a.locator('.gx-play').click()
